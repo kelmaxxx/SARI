@@ -39,6 +39,16 @@
     els.confirmText = document.getElementById("confirm-text");
     els.confirmButton = document.getElementById("confirm-delete");
 
+    els.success = document.getElementById("success-dialog");
+    els.successKicker = document.getElementById("success-kicker");
+    els.successTitle = document.getElementById("success-title");
+    els.successLede = document.getElementById("success-lede");
+    els.successImage = document.getElementById("success-image");
+    els.successName = document.getElementById("success-name");
+    els.successCategory = document.getElementById("success-category");
+    els.successPrice = document.getElementById("success-price");
+    els.successStatus = document.getElementById("success-status");
+
     els.loading = document.getElementById("admin-loading");
     els.auth = document.getElementById("admin-auth");
     els.authMessage = document.getElementById("admin-auth-message");
@@ -406,7 +416,7 @@
         );
 
         return (
-          "<tr>" +
+          '<tr data-id="' + product.id + '">' +
           '<td><div class="cell-product">' +
           '<img src="' +
           SARI.escapeHtml(product.imageUrl) +
@@ -557,15 +567,15 @@
           state.image = { file: null, url: input.imageUrl, key: uploaded.imageKey };
         }
 
-        if (state.editing) {
-          await SARI.api.updateProduct(state.editing.id, input);
-        } else {
-          await SARI.api.createProduct(input);
-        }
+        var editing = Boolean(state.editing);
+        var saved = editing
+          ? await SARI.api.updateProduct(state.editing.id, input)
+          : await SARI.api.createProduct(input);
 
         els.dialog.close();
-        SARI.toast(state.editing ? "Product updated." : "Product added.");
         await load();
+        // Merge with the form input: a real API may return a partial record.
+        showSaved(Object.assign({}, input, saved || {}), editing);
       } catch (err) {
         SARI.toast(err.message, "error");
       } finally {
@@ -577,6 +587,32 @@
     els.form.addEventListener("input", function (event) {
       if (event.target.name) clearFieldError(event.target.name);
     });
+  }
+
+  // Confirmation sheet after a product is added or updated.
+  function showSaved(product, editing) {
+    els.successKicker.textContent = editing ? "Product updated" : "Product added";
+    els.successTitle.textContent = editing
+      ? "Product updated successfully"
+      : "Product added successfully";
+    els.successLede.textContent = editing
+      ? "Your changes are saved and the catalog is up to date."
+      : "The product is now live in the catalog and ready for customers to browse.";
+    els.successImage.hidden = !product.imageUrl;
+    els.successImage.src = product.imageUrl || "";
+    els.successName.textContent = product.name;
+    els.successCategory.textContent = product.category;
+    els.successPrice.textContent = SARI.money(product.price);
+    els.successStatus.textContent = editing ? "Changes saved" : "Live in catalog";
+
+    // Remove and re-add so the icon and rows replay their animations.
+    els.success.classList.remove("is-playing");
+    void els.success.offsetWidth;
+    els.success.classList.add("is-playing");
+    // Let the form's close transition clear before the sheet fades in.
+    setTimeout(function () {
+      els.success.showModal();
+    }, 160);
   }
 
   function clearErrors() {
@@ -618,7 +654,7 @@
       });
     });
 
-    [els.dialog, els.confirm].forEach(function (dialog) {
+    [els.dialog, els.confirm, els.success].forEach(function (dialog) {
       dialog.addEventListener("click", function (event) {
         if (event.target === dialog) dialog.close();
       });
@@ -627,16 +663,28 @@
     els.confirmButton.addEventListener("click", async function () {
       if (!state.deleting) return;
 
+      var target = state.deleting;
+      var row = els.rows.querySelector('tr[data-id="' + target.id + '"]');
+
       els.confirmButton.disabled = true;
+      els.confirmButton.classList.add("is-busy");
+      els.confirm.close();
+
       try {
-        await SARI.api.deleteProduct(state.deleting.id);
-        els.confirm.close();
+        await SARI.api.deleteProduct(target.id);
+        if (row) {
+          row.classList.add("is-removing");
+          await new Promise(function (resolve) {
+            setTimeout(resolve, 300);
+          });
+        }
         SARI.toast("Product deleted.");
         await load();
       } catch (err) {
         SARI.toast(err.message, "error");
       } finally {
         els.confirmButton.disabled = false;
+        els.confirmButton.classList.remove("is-busy");
         state.deleting = null;
       }
     });

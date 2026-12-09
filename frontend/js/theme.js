@@ -4,9 +4,20 @@
 
   var KEY = "sari.theme";
   var root = document.documentElement;
+  var transitionTimer;
 
   function apply(theme) {
     root.dataset.theme = theme;
+  }
+
+  // Crossfade surfaces for one beat while the theme flips. The class keeps
+  // the page's own transitions untouched the rest of the time.
+  function crossfade() {
+    root.classList.add("is-theme-switching");
+    clearTimeout(transitionTimer);
+    transitionTimer = setTimeout(function () {
+      root.classList.remove("is-theme-switching");
+    }, 420);
   }
 
   function saved() {
@@ -39,6 +50,7 @@
       paint(button);
       button.addEventListener("click", function () {
         var next = root.dataset.theme === "dark" ? "light" : "dark";
+        crossfade();
         apply(next);
         try {
           localStorage.setItem(KEY, next);

@@ -271,7 +271,58 @@
 
       <footer class="modal-foot">
         <button type="button" class="btn btn-ghost" data-close>Cancel</button>
-        <button type="button" class="btn btn-danger" id="confirm-delete">Delete product</button>
+        <button type="button" class="btn btn-danger" id="confirm-delete">
+          <i data-lucide="trash-2" aria-hidden="true"></i>
+          Delete product
+        </button>
+      </footer>
+    </div>
+  </dialog>
+
+  <!-- Add / edit confirmation -->
+  <dialog id="success-dialog" class="modal success-dialog" aria-labelledby="success-title">
+    <div class="modal-body">
+      <header class="modal-head">
+        <div>
+          <p class="eyebrow" id="success-kicker">Product added</p>
+          <h2 id="success-title">Product added successfully</h2>
+        </div>
+        <button type="button" class="icon-btn" data-close aria-label="Close">
+          <i data-lucide="x" aria-hidden="true"></i>
+        </button>
+      </header>
+
+      <div class="modal-scroll success-scroll">
+        <div class="success-mark" aria-hidden="true">
+          <i data-lucide="package-check" class="success-icon"></i>
+        </div>
+        <p class="success-lede" id="success-lede"></p>
+
+        <dl class="success-details">
+          <div>
+            <dt>Product</dt>
+            <dd class="success-product">
+              <img id="success-image" alt="" width="40" height="40">
+              <span id="success-name"></span>
+            </dd>
+          </div>
+          <div>
+            <dt>Category</dt>
+            <dd id="success-category"></dd>
+          </div>
+          <div>
+            <dt>Price</dt>
+            <dd id="success-price"></dd>
+          </div>
+          <div>
+            <dt>Status</dt>
+            <dd class="success-status" id="success-status"></dd>
+          </div>
+        </dl>
+      </div>
+
+      <footer class="modal-foot">
+        <button type="button" class="btn btn-primary" data-close>Close</button>
       </footer>
     </div>
   </dialog>
@@ -285,6 +336,6 @@
   <script src="js/mock-data.js"></script>
   <script src="js/ui.js"></script>
   <script src="js/api.js?v=2"></script>
-  <script src="js/admin.js?v=6"></script>
+  <script src="js/admin.js?v=7"></script>
 </body>
 </html>

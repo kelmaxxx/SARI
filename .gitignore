@@ -30,6 +30,7 @@ pnpm-debug.log*
 backend/local-development/data/
 docker-compose.override.yml
 Paper
+ppt
 
 # IDE and editor files
 .vscode/
